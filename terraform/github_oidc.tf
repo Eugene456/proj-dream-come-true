@@ -18,7 +18,7 @@ resource "aws_iam_role" "dct_git_role" {
         Condition = {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-            "token.actions.githubusercontent.com:sub" = "repo:Eugene456/proj-dream-come-true:ref:refs/heads/main"
+            "token.actions.githubusercontent.com:sub" = "repo:Eugene456@52257839/proj-dream-come-true@1500717425:ref:refs/heads/main"
           }
         }
       },
