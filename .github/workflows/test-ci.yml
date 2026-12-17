@@ -1,0 +1,77 @@
+name: Build and push images
+
+on: [workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout devops repo (Dockerfiles)
+        uses: actions/checkout@v5
+
+      - name: Checkout backend source
+        uses: actions/checkout@v5
+        with:
+          repository: Arenkton/dream-come-true
+          ref: main
+          path: backend-src
+
+      - name: Get backend commit SHA
+        id: meta
+        run: echo "sha=$(git -C backend-src rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend-src
+          file: backend/Dockerfile
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/dreams-come-true-back:${{ steps.meta.outputs.sha }}
+
+  frontend:
+    name: Frontend image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout devops repo (Dockerfiles)
+        uses: actions/checkout@v5
+
+      - name: Checkout frontend source
+        uses: actions/checkout@v5
+        with:
+          repository: NickDevX/dream-come-true
+          ref: main
+          path: frontend-src
+
+      - name: Get frontend commit SHA
+        id: meta
+        run: echo "sha=$(git -C frontend-src rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend-src
+          file: frontend/Dockerfile
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/dreams-come-true-front:${{ steps.meta.outputs.sha }}
