@@ -49,11 +49,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Checkout frontend source
-        uses: actions/checkout@v5
-        with:
-          repository: NickDevX/dream-come-true
-          ref: main
-          path: frontend-src
+        run: git clone --depth 1 --branch main https://github.com/NickDevX/dream-come-true.git frontend-src
 
       - name: Get frontend commit SHA
         id: meta
