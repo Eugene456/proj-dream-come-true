@@ -1,0 +1,19 @@
+# Compose file for the AWS VM: runs ready images from Docker Hub (no build here).
+# BACKEND_TAG / FRONTEND_TAG come from the .env file next to this file,
+# written by the deploy script. backend.env is generated from Parameter Store.
+
+services:
+  backend:
+    image: eugene9451/dreams-come-true-back:${BACKEND_TAG:?BACKEND_TAG is not set}
+    env_file:
+      - path: backend.env
+        format: raw
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    image: eugene9451/dreams-come-true-front:${FRONTEND_TAG:?FRONTEND_TAG is not set}
+    ports:
+      - "80:3000"
+    restart: unless-stopped
