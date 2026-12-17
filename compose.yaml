@@ -1,0 +1,18 @@
+services:
+  backend:
+    build:
+      context: ../dream-come-true
+      dockerfile: ../devops/backend/Dockerfile
+    image: dct-backend:local
+    env_file:
+      - backend/.env.local
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ../dream-come-true-1
+      dockerfile: ../devops/frontend/Dockerfile
+    image: dct-frontend:local
+    ports:
+      - "3000:3000"
