@@ -62,7 +62,7 @@ wait_for() {
   return 1
 }
 
-wait_for "backend"  -H "Host: $APP_HOST" http://127.0.0.1:8000/api/schema/
+wait_for "backend"  -H "Host: $APP_HOST" http://127.0.0.1/api/schema/
 wait_for "frontend" http://127.0.0.1/
 
 echo "==> Removing unused images"

@@ -108,6 +108,7 @@ jobs:
             "curl -fsSL \($raw)/compose.yaml -o compose.yaml",
             "curl -fsSL \($raw)/deploy.sh -o deploy.sh",
             "curl -fsSL \($raw)/backup.sh -o backup.sh",
+            "curl -fsSL \($raw)/nginx.conf -o nginx.conf",
             "bash deploy.sh \($b) \($f)"
           ]}')
           CMD_ID=$(aws ssm send-command \

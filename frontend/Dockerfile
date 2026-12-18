@@ -24,6 +24,9 @@ FROM base AS build
 
 ENV NODE_ENV=production
 
+ARG NEXT_PUBLIC_API_URL=/api/v1
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build
