@@ -37,7 +37,9 @@ resource "aws_instance" "vm_dct" {
     volume_type = "gp3"
 
   }
-
+  lifecycle {
+    ignore_changes = [ami]
+  }
   tags = {
     Name = "dct-vm"
   }

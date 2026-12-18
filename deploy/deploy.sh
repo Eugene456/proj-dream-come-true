@@ -34,6 +34,14 @@ docker compose pull --quiet
 echo "==> Starting containers"
 docker compose up -d --remove-orphans
 
+echo "==> Checking for pending migrations"
+if ! docker compose exec -T backend python manage.py migrate --check > /dev/null 2>&1; then
+  echo "    Pending migrations found, backing up database first"
+  bash backup.sh pre-migrate
+else
+  echo "    No pending migrations"
+fi
+
 echo "==> Applying migrations"
 docker compose exec -T backend python manage.py migrate --noinput
 
@@ -59,6 +67,13 @@ wait_for "frontend" http://127.0.0.1/
 
 echo "==> Removing unused images"
 docker image prune -af --filter "until=24h" > /dev/null
+
+echo "==> Installing backup schedule"
+cat > /etc/cron.d/dct-backup <<'EOF'
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+0 3 * * * root bash /opt/dct/backup.sh daily 2>&1 | logger -t dct-backup
+EOF
+chmod 644 /etc/cron.d/dct-backup
 
 docker compose ps
 echo "==> Deploy finished"

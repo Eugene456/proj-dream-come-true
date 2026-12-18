@@ -107,6 +107,7 @@ jobs:
             "mkdir -p /opt/dct && cd /opt/dct",
             "curl -fsSL \($raw)/compose.yaml -o compose.yaml",
             "curl -fsSL \($raw)/deploy.sh -o deploy.sh",
+            "curl -fsSL \($raw)/backup.sh -o backup.sh",
             "bash deploy.sh \($b) \($f)"
           ]}')
           CMD_ID=$(aws ssm send-command \
