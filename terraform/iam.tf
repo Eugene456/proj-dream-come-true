@@ -40,8 +40,11 @@ resource "aws_iam_role_policy" "dct_vm_access" {
         Action = [
           "ssm:GetParametersByPath",
         ]
-        Effect   = "Allow"
-        Resource = "arn:aws:ssm:eu-north-1:${data.aws_caller_identity.current.account_id}:parameter/dct/backend"
+        Effect = "Allow"
+        Resource = [
+          "arn:aws:ssm:eu-north-1:${data.aws_caller_identity.current.account_id}:parameter/dct/backend",
+          "arn:aws:ssm:eu-north-1:${data.aws_caller_identity.current.account_id}:parameter/dct/stage/backend",
+        ]
       },
       {
         Action   = ["s3:PutObject", "s3:GetObject"]

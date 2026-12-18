@@ -13,3 +13,7 @@ output "instance_id" {
 output "github_role_arn" {
   value = aws_iam_role.dct_git_role.arn
 }
+
+output "stage_deploy_role_arn" {
+  value = aws_iam_role.dct_stage_deploy_role.arn
+}

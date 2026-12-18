@@ -1,0 +1,52 @@
+# STAGE on the same VM: fully separate from prod (own db, own nginx, own network).
+# STAGE_BACKEND_TAG / STAGE_FRONTEND_TAG come from .env, written by deploy-stage.sh.
+
+name: dct-stage
+
+services:
+  backend:
+    image: ghcr.io/arenkton/dream-come-true:${STAGE_BACKEND_TAG:?not set}
+    env_file:
+      - path: backend.env
+        format: raw
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 192m
+
+  frontend:
+    image: ghcr.io/nickdevx/dream-come-true:${STAGE_FRONTEND_TAG:?not set}
+    restart: unless-stopped
+    mem_limit: 256m
+
+  db:
+    image: postgres:19-alpine
+    env_file:
+      - path: backend.env
+        format: raw
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    mem_limit: 128m
+
+  nginx:
+    image: nginx:1.30-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+    mem_limit: 32m
+
+volumes:
+  pgdata: {}
