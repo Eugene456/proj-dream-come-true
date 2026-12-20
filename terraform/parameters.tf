@@ -27,9 +27,13 @@ resource "aws_ssm_parameter" "email_use_console" {
 }
 
 resource "aws_ssm_parameter" "django_allowed_hosts" {
-  name  = "/dct/backend/DJANGO_ALLOWED_HOSTS"
-  type  = "String"
-  value = aws_eip.ip.public_ip
+  name = "/dct/backend/DJANGO_ALLOWED_HOSTS"
+  type = "String"
+  value = join(",", [
+    aws_route53_zone.main.name,
+    "www.${aws_route53_zone.main.name}",
+    aws_eip.ip.public_ip,
+  ])
 }
 
 resource "aws_ssm_parameter" "email_verification_url" {

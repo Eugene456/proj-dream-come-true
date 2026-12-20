@@ -26,3 +26,7 @@ output "frontend_dev_secret_access_key" {
   value     = aws_iam_access_key.frontend_dev.secret
   sensitive = true
 }
+
+output "name_servers" {
+  value = aws_route53_zone.main.name_servers
+}
