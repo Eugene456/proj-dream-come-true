@@ -17,3 +17,11 @@ resource "aws_route53_record" "www" {
   ttl     = 300
   records = [aws_eip.ip.public_ip]
 }
+
+resource "aws_route53_record" "stage" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "stage.${aws_route53_zone.main.name}"
+  type    = "A"
+  ttl     = 300
+  records = [aws_eip.ip.public_ip]
+}

@@ -52,11 +52,18 @@ if [ -n "$STAGE_BACKEND_TAG" ] && [ "$STAGE_BACKEND_TAG" != none ] \
   SERVICES="$SERVICES nginx"
 fi
 
+echo "==> Ensuring shared network dct-edge"
+docker network inspect dct-edge > /dev/null 2>&1 || docker network create dct-edge
+
 echo "==> Pulling: $SERVICES"
 docker compose pull --quiet $SERVICES
 
 echo "==> Starting: $SERVICES"
 docker compose up -d $SERVICES
+
+if [ "$BOTH" = true ]; then
+  docker compose exec -T nginx nginx -s reload
+fi
 
 if [ "$COMPONENT" = backend ]; then
   echo "==> Applying migrations"

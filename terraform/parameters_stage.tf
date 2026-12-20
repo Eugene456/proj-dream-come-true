@@ -1,12 +1,11 @@
-# Backend settings for the STAGE environment (same VM, port 8080).
-
 locals {
-  stage_url = "http://${aws_eip.ip.public_ip}:8080"
+  stage_host = aws_route53_record.stage.fqdn
+  stage_url  = "https://${local.stage_host}"
 
   stage_backend_params = {
     DJANGO_DEBUG           = "False"
     EMAIL_USE_CONSOLE      = "True"
-    DJANGO_ALLOWED_HOSTS   = aws_eip.ip.public_ip
+    DJANGO_ALLOWED_HOSTS   = local.stage_host
     EMAIL_VERIFICATION_URL = "${local.stage_url}/verify-email/"
     PASSWORD_RESET_URL     = "${local.stage_url}/reset-password"
     POSTGRES_DB            = "dream_come_true_stage"

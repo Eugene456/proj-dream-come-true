@@ -28,11 +28,16 @@ echo "    $(wc -l < backend.env) variables written"
 echo "==> Image tags: backend=$BACKEND_TAG frontend=$FRONTEND_TAG"
 printf 'BACKEND_TAG=%s\nFRONTEND_TAG=%s\n' "$BACKEND_TAG" "$FRONTEND_TAG" > .env
 
+echo "==> Ensuring shared network dct-edge"
+docker network inspect dct-edge > /dev/null 2>&1 || docker network create dct-edge
+
 echo "==> Pulling images"
 docker compose pull --quiet
 
 echo "==> Starting containers"
 docker compose up -d --remove-orphans
+
+docker compose exec -T nginx nginx -s reload
 
 echo "==> Checking for pending migrations"
 if ! docker compose exec -T backend python manage.py migrate --check > /dev/null 2>&1; then
