@@ -62,3 +62,32 @@ resource "aws_iam_role_policy" "dct_vm_access" {
   })
 }
 
+# certbot DNS-01: VM may only create/delete _acme-challenge TXT records in our zone
+resource "aws_iam_role_policy" "dct_vm_acme" {
+  name = "dct-vm-acme"
+  role = aws_iam_role.dct_vm_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action   = ["route53:ListHostedZones", "route53:GetChange"]
+        Effect   = "Allow"
+        Resource = "*"
+      },
+      {
+        Action   = "route53:ChangeResourceRecordSets"
+        Effect   = "Allow"
+        Resource = aws_route53_zone.main.arn
+        Condition = {
+          "ForAllValues:StringEquals" = {
+            "route53:ChangeResourceRecordSetsRecordTypes" = ["TXT"]
+          }
+          "ForAllValues:StringLike" = {
+            "route53:ChangeResourceRecordSetsNormalizedRecordNames" = ["_acme-challenge.*"]
+          }
+        }
+      }
+    ]
+  })
+}

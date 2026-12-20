@@ -62,8 +62,8 @@ wait_for() {
   return 1
 }
 
-wait_for "backend"  -H "Host: $APP_HOST" http://127.0.0.1/api/schema/
-wait_for "frontend" http://127.0.0.1/
+wait_for "backend"  --resolve "$APP_HOST:443:127.0.0.1" "https://$APP_HOST/api/schema/"
+wait_for "frontend" --resolve "$APP_HOST:443:127.0.0.1" "https://$APP_HOST/"
 
 echo "==> Removing unused images"
 docker image prune -af --filter "until=24h" > /dev/null
