@@ -28,6 +28,9 @@ echo "    $(wc -l < backend.env) variables written"
 echo "==> Image tags: backend=$BACKEND_TAG frontend=$FRONTEND_TAG"
 printf 'BACKEND_TAG=%s\nFRONTEND_TAG=%s\n' "$BACKEND_TAG" "$FRONTEND_TAG" > .env
 
+echo "==> Ensuring certbot and certificates"
+bash setup-certbot.sh
+
 echo "==> Ensuring shared network dct-edge"
 docker network inspect dct-edge > /dev/null 2>&1 || docker network create dct-edge
 
@@ -72,9 +75,6 @@ wait_for "frontend" --resolve "$APP_HOST:443:127.0.0.1" "https://$APP_HOST/"
 
 echo "==> Removing unused images"
 docker image prune -af --filter "until=24h" > /dev/null
-
-echo "==> Installing certbot renewal hook"
-install -D -m 755 certbot-reload-nginx.sh /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
 
 echo "==> Installing backup schedule"
 cat > /etc/cron.d/dct-backup <<'EOF'

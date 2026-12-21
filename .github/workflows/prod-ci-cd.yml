@@ -109,6 +109,7 @@ jobs:
             "curl -fsSL \($raw)/backup.sh -o backup.sh",
             "curl -fsSL \($raw)/nginx.conf -o nginx.conf",
             "curl -fsSL \($raw)/certbot-reload-nginx.sh -o certbot-reload-nginx.sh",
+            "curl -fsSL \($raw)/setup-certbot.sh -o setup-certbot.sh",
             "bash deploy.sh \($b) \($f)"
           ]}')
           CMD_ID=$(aws ssm send-command \

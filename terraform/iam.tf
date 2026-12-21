@@ -87,6 +87,11 @@ resource "aws_iam_role_policy" "dct_vm_acme" {
             "route53:ChangeResourceRecordSetsNormalizedRecordNames" = ["_acme-challenge.*"]
           }
         }
+      },
+      {
+        Action   = "ssm:GetParameter"
+        Effect   = "Allow"
+        Resource = aws_ssm_parameter.acme_email.arn
       }
     ]
   })
