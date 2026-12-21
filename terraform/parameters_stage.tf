@@ -11,6 +11,7 @@ locals {
     POSTGRES_DB            = "dream_come_true_stage"
     POSTGRES_USER          = "dream_user_stage"
     POSTGRES_HOST          = "db"
+    CSRF_TRUSTED_ORIGINS   = local.stage_url
   }
 }
 

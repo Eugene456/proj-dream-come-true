@@ -8,9 +8,3 @@ variable "ssh_public_key" {
   type        = string
   description = "Add public key"
 }
-
-variable "my_ip" {
-  type        = string
-  sensitive   = true
-  description = "IP address for access to VM"
-}

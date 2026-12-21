@@ -48,6 +48,11 @@ resource "aws_ssm_parameter" "password_reset_url" {
   value = "${local.prod_url}/reset-password"
 }
 
+resource "aws_ssm_parameter" "csrf_trusted_origins" {
+  name  = "/dct/backend/CSRF_TRUSTED_ORIGINS"
+  type  = "String"
+  value = local.prod_url
+}
 
 # PostgreSQL runs as a container on the VM (see deploy/compose.yaml)
 resource "random_password" "postgres_password" {
