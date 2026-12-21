@@ -1,9 +1,14 @@
-# Backend settings for the VM. All live under /dct/backend/ so the VM
-# can fetch them in one call and turn them into an .env file on deploy.
-
 locals {
   prod_host = aws_route53_zone.main.name
   prod_url  = "https://${local.prod_host}"
+
+  common_backend_params = {
+    SMTP_HOST          = "smtp.gmail.com"
+    SMTP_PORT          = "587"
+    SMTP_USERNAME      = "dreamcometrue270@gmail.com"
+    DEFAULT_FROM_EMAIL = "Dream Come True <dreamcometrue270@gmail.com>"
+    GOOGLE_CLIENT_ID   = "1082196326567-ve5u919qut39mg3anuvp5tgjtkd4hfep.apps.googleusercontent.com"
+  }
 }
 resource "random_password" "django_secret_key" {
   length           = 50
@@ -23,11 +28,10 @@ resource "aws_ssm_parameter" "django_debug" {
   value = "False"
 }
 
-# With DEBUG=False Django would require SMTP credentials; print emails to logs instead
 resource "aws_ssm_parameter" "email_use_console" {
   name  = "/dct/backend/EMAIL_USE_CONSOLE"
   type  = "String"
-  value = "True"
+  value = "False"
 }
 
 resource "aws_ssm_parameter" "django_allowed_hosts" {
@@ -82,4 +86,22 @@ resource "aws_ssm_parameter" "postgres_host" {
   name  = "/dct/backend/POSTGRES_HOST"
   type  = "String"
   value = "db"
+}
+
+resource "aws_ssm_parameter" "smtp_password" {
+  name  = "/dct/backend/SMTP_PASSWORD"
+  type  = "SecureString"
+  value = "set-me-via-cli"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "common_backend" {
+  for_each = local.common_backend_params
+
+  name  = "/dct/backend/${each.key}"
+  type  = "String"
+  value = each.value
 }

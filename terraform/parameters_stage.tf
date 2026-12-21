@@ -4,7 +4,7 @@ locals {
 
   stage_backend_params = {
     DJANGO_DEBUG           = "False"
-    EMAIL_USE_CONSOLE      = "True"
+    EMAIL_USE_CONSOLE      = "False"
     DJANGO_ALLOWED_HOSTS   = local.stage_host
     EMAIL_VERIFICATION_URL = "${local.stage_url}/verify-email/"
     PASSWORD_RESET_URL     = "${local.stage_url}/reset-password"
@@ -16,7 +16,7 @@ locals {
 }
 
 resource "aws_ssm_parameter" "stage_backend" {
-  for_each = local.stage_backend_params
+  for_each = merge(local.common_backend_params, local.stage_backend_params)
 
   name  = "/dct/stage/backend/${each.key}"
   type  = "String"
@@ -44,4 +44,14 @@ resource "aws_ssm_parameter" "stage_postgres_password" {
   name  = "/dct/stage/backend/POSTGRES_PASSWORD"
   type  = "SecureString"
   value = random_password.stage_postgres_password.result
+}
+
+resource "aws_ssm_parameter" "stage_smtp_password" {
+  name  = "/dct/stage/backend/SMTP_PASSWORD"
+  type  = "SecureString"
+  value = "set-me-via-cli"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
 }
