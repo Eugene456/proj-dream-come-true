@@ -27,6 +27,9 @@ ENV NODE_ENV=production
 ARG NEXT_PUBLIC_API_URL=/api/v1
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 
+ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=1082196326567-ve5u919qut39mg3anuvp5tgjtkd4hfep.apps.googleusercontent.com
+ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=${NEXT_PUBLIC_GOOGLE_CLIENT_ID}
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build
