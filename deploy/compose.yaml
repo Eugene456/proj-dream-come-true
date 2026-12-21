@@ -2,6 +2,11 @@
 # BACKEND_TAG / FRONTEND_TAG come from the .env file next to this file,
 # written by the deploy script. backend.env is generated from Parameter Store.
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 services:
   backend:
     image: eugene9451/dreams-come-true-back:${BACKEND_TAG:?BACKEND_TAG is not set}
@@ -9,6 +14,7 @@ services:
       - path: backend.env
         format: raw
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       db:
         condition: service_healthy
@@ -17,6 +23,7 @@ services:
   frontend:
     image: eugene9451/dreams-come-true-front:${FRONTEND_TAG:?FRONTEND_TAG is not set}
     restart: unless-stopped
+    logging: *default-logging
     mem_limit: 384m
 
   db:
@@ -32,6 +39,7 @@ services:
       timeout: 3s
       retries: 10
     restart: unless-stopped
+    logging: *default-logging
     mem_limit: 256m
   nginx:
     image: nginx:1.30-alpine
@@ -48,6 +56,7 @@ services:
       - backend
       - frontend
     restart: unless-stopped
+    logging: *default-logging
     mem_limit: 64m
 
 volumes:

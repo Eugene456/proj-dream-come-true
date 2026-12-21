@@ -1,6 +1,11 @@
 # STAGE on the same VM: fully separate from prod (own db, own nginx, network).
 # STAGE_BACKEND_TAG / STAGE_FRONTEND_TAG come from .env, written by deploy-stage.sh.
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 name: dct-stage
 
 services:
@@ -10,6 +15,7 @@ services:
       - path: backend.env
         format: raw
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       db:
         condition: service_healthy
@@ -18,6 +24,7 @@ services:
   frontend:
     image: ghcr.io/nickdevx/dream-come-true:${STAGE_FRONTEND_TAG:?not set}
     restart: unless-stopped
+    logging: *default-logging
     mem_limit: 256m
 
   db:
@@ -34,6 +41,7 @@ services:
       timeout: 3s
       retries: 10
     restart: unless-stopped
+    logging: *default-logging
     mem_limit: 128m
 
   nginx:
@@ -50,6 +58,7 @@ services:
       - backend
       - frontend
     restart: unless-stopped
+    logging: *default-logging
     mem_limit: 32m
 
 volumes:
