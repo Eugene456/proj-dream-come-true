@@ -1,6 +1,10 @@
 # Backend settings for the VM. All live under /dct/backend/ so the VM
 # can fetch them in one call and turn them into an .env file on deploy.
 
+locals {
+  prod_host = aws_route53_zone.main.name
+  prod_url  = "https://${local.prod_host}"
+}
 resource "random_password" "django_secret_key" {
   length           = 50
   special          = true
@@ -27,26 +31,23 @@ resource "aws_ssm_parameter" "email_use_console" {
 }
 
 resource "aws_ssm_parameter" "django_allowed_hosts" {
-  name = "/dct/backend/DJANGO_ALLOWED_HOSTS"
-  type = "String"
-  value = join(",", [
-    aws_route53_zone.main.name,
-    "www.${aws_route53_zone.main.name}",
-    aws_eip.ip.public_ip,
-  ])
+  name  = "/dct/backend/DJANGO_ALLOWED_HOSTS"
+  type  = "String"
+  value = local.prod_host
 }
 
 resource "aws_ssm_parameter" "email_verification_url" {
   name  = "/dct/backend/EMAIL_VERIFICATION_URL"
   type  = "String"
-  value = "http://${aws_eip.ip.public_ip}/verify-email/"
+  value = "${local.prod_url}/verify-email/"
 }
 
 resource "aws_ssm_parameter" "password_reset_url" {
   name  = "/dct/backend/PASSWORD_RESET_URL"
   type  = "String"
-  value = "http://${aws_eip.ip.public_ip}/reset-password"
+  value = "${local.prod_url}/reset-password"
 }
+
 
 # PostgreSQL runs as a container on the VM (see deploy/compose.yaml)
 resource "random_password" "postgres_password" {
