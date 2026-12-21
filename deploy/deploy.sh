@@ -73,6 +73,9 @@ wait_for "frontend" --resolve "$APP_HOST:443:127.0.0.1" "https://$APP_HOST/"
 echo "==> Removing unused images"
 docker image prune -af --filter "until=24h" > /dev/null
 
+echo "==> Installing certbot renewal hook"
+install -D -m 755 certbot-reload-nginx.sh /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+
 echo "==> Installing backup schedule"
 cat > /etc/cron.d/dct-backup <<'EOF'
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
