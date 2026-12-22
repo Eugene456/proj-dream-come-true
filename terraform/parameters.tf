@@ -105,3 +105,13 @@ resource "aws_ssm_parameter" "common_backend" {
   type  = "String"
   value = each.value
 }
+
+resource "aws_ssm_parameter" "nova_post_api_key" {
+  name  = "/dct/backend/NOVA_POST_API_KEY"
+  type  = "SecureString"
+  value = "set-me-via-cli"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}

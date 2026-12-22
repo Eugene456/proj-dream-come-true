@@ -55,3 +55,13 @@ resource "aws_ssm_parameter" "stage_smtp_password" {
     ignore_changes = [value]
   }
 }
+
+resource "aws_ssm_parameter" "stage_nova_post_api_key" {
+  name  = "/dct/stage/backend/NOVA_POST_API_KEY"
+  type  = "SecureString"
+  value = "set-me-via-cli"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
