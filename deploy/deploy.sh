@@ -1,12 +1,13 @@
 #!/bin/bash
 # Runs ON THE VM (as root, via SSM Run Command), from /opt/dct.
-# Usage: bash deploy.sh <backend_tag> <frontend_tag>
+# Usage: bash deploy.sh [<backend_tag> <frontend_tag>]
+#        no tags = infra-only deploy: keep the image tags already in .env
 #
 # NOTE: no "set -x" here on purpose — it would print secrets into the SSM output.
 set -euo pipefail
 
-BACKEND_TAG="${1:?usage: deploy.sh <backend_tag> <frontend_tag>}"
-FRONTEND_TAG="${2:?usage: deploy.sh <backend_tag> <frontend_tag>}"
+BACKEND_TAG="${1:-}"
+FRONTEND_TAG="${2:-}"
 AWS_REGION="${AWS_REGION:-eu-north-1}"
 PARAM_PATH="/dct/backend"
 
@@ -25,8 +26,16 @@ aws ssm get-parameters-by-path \
 mv backend.env.tmp backend.env
 echo "    $(wc -l < backend.env) variables written"
 
-echo "==> Image tags: backend=$BACKEND_TAG frontend=$FRONTEND_TAG"
-printf 'BACKEND_TAG=%s\nFRONTEND_TAG=%s\n' "$BACKEND_TAG" "$FRONTEND_TAG" > .env
+if [ -n "$BACKEND_TAG" ] && [ -n "$FRONTEND_TAG" ]; then
+  echo "==> New image tags: backend=$BACKEND_TAG frontend=$FRONTEND_TAG"
+  printf 'BACKEND_TAG=%s\nFRONTEND_TAG=%s\n' "$BACKEND_TAG" "$FRONTEND_TAG" > .env
+elif [ -z "$BACKEND_TAG" ] && [ -z "$FRONTEND_TAG" ]; then
+  [ -f .env ] || { echo "Infra-only deploy, but /opt/dct/.env is missing: nothing to keep"; exit 1; }
+  echo "==> Infra-only deploy, keeping current tags:"
+  cat .env
+else
+  echo "usage: deploy.sh [<backend_tag> <frontend_tag>]  (both or none)"; exit 1
+fi
 
 echo "==> Ensuring certbot and certificates"
 bash setup-certbot.sh

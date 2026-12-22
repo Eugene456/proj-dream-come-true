@@ -1,12 +1,22 @@
 name: Build, push and deploy
 
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to deploy"
+        type: choice
+        options:
+          - infra   # only devops files (compose, nginx, scripts, cron); app versions stay
+          - full    # rebuild backend + frontend from main and deploy
+        default: infra
 
 permissions:
   contents: read
 
 jobs:
   backend:
+    if: inputs.mode == 'full'
     name: Backend image
     runs-on: ubuntu-latest
     outputs:
@@ -43,6 +53,7 @@ jobs:
           tags: ${{ vars.DOCKERHUB_USERNAME }}/dreams-come-true-back:${{ steps.meta.outputs.sha }}
 
   frontend:
+    if: inputs.mode == 'full'
     name: Frontend image
     runs-on: ubuntu-latest
     outputs:
@@ -78,6 +89,7 @@ jobs:
   deploy:
     name: Deploy to VM
     needs: [backend, frontend]
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     # Never run two deploys to the same VM at the same time
     concurrency:
@@ -117,7 +129,7 @@ jobs:
           CMD_ID=$(aws ssm send-command \
             --instance-ids "$INSTANCE_ID" \
             --document-name "AWS-RunShellScript" \
-            --comment "deploy back=${BACKEND_TAG} front=${FRONTEND_TAG}" \
+            --comment "deploy mode=${{ inputs.mode }} back=${BACKEND_TAG:-keep} front=${FRONTEND_TAG:-keep}" \
             --parameters "$PARAMS" \
             --query "Command.CommandId" --output text)
           echo "command_id=$CMD_ID" >> "$GITHUB_OUTPUT"
