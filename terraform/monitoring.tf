@@ -78,3 +78,21 @@ resource "aws_cloudwatch_metric_alarm" "vm_disk_high" {
   alarm_actions = [aws_sns_topic.alerts.arn]
   ok_actions    = [aws_sns_topic.alerts.arn]
 }
+
+# No successful DB backup (daily cron or pre-migrate) in the last 26 hours.
+# backup.sh publishes BackupSucceeded=1 after each S3 upload; silence means failure.
+resource "aws_cloudwatch_metric_alarm" "backup_stale" {
+  alarm_name          = "dct-backup-stale"
+  alarm_description   = "No successful database backup in the last 26 hours"
+  namespace           = "DCT/Backup"
+  metric_name         = "BackupSucceeded"
+  statistic           = "Sum"
+  period              = 3600
+  evaluation_periods  = 26
+  datapoints_to_alarm = 26
+  comparison_operator = "LessThanThreshold"
+  threshold           = 1
+  treat_missing_data  = "breaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+}

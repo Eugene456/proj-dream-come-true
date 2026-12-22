@@ -20,4 +20,8 @@ docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -
 echo "==> Uploading to s3://${BUCKET}/${KEY}"
 aws s3 cp "$TMP" "s3://${BUCKET}/${KEY}" --region "$AWS_REGION" --only-show-errors
 
+echo "==> Reporting success to CloudWatch"
+aws cloudwatch put-metric-data --region "$AWS_REGION" \
+  --namespace DCT/Backup --metric-name BackupSucceeded --value 1 --unit Count
+
 echo "==> Backup done ($(du -h "$TMP" | cut -f1))"
