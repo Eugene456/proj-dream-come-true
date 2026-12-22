@@ -1,5 +1,3 @@
-
-
 resource "aws_iam_user" "frontend_dev" {
   name = "dct-frontend-dev"
 }
@@ -25,8 +23,4 @@ resource "aws_iam_user_policy" "frontend_dev_media" {
       },
     ]
   })
-}
-
-resource "aws_iam_access_key" "frontend_dev" {
-  user = aws_iam_user.frontend_dev.name
 }

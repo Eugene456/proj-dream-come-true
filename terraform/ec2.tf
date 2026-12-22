@@ -37,6 +37,10 @@ resource "aws_instance" "vm_dct" {
     volume_type = "gp3"
 
   }
+  metadata_options {
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
   lifecycle {
     ignore_changes = [ami]
   }

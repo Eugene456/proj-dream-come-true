@@ -18,15 +18,6 @@ output "stage_deploy_role_arn" {
   value = aws_iam_role.dct_stage_deploy_role.arn
 }
 
-output "frontend_dev_access_key_id" {
-  value = aws_iam_access_key.frontend_dev.id
-}
-
-output "frontend_dev_secret_access_key" {
-  value     = aws_iam_access_key.frontend_dev.secret
-  sensitive = true
-}
-
 output "name_servers" {
   value = aws_route53_zone.main.name_servers
 }
