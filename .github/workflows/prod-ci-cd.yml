@@ -110,6 +110,8 @@ jobs:
             "curl -fsSL \($raw)/nginx.conf -o nginx.conf",
             "curl -fsSL \($raw)/certbot-reload-nginx.sh -o certbot-reload-nginx.sh",
             "curl -fsSL \($raw)/setup-certbot.sh -o setup-certbot.sh",
+            "curl -fsSL \($raw)/setup-cwagent.sh -o setup-cwagent.sh",
+            "curl -fsSL \($raw)/cwagent.json -o cwagent.json",
             "bash deploy.sh \($b) \($f)"
           ]}')
           CMD_ID=$(aws ssm send-command \

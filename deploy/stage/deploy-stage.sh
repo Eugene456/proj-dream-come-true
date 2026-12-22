@@ -88,7 +88,7 @@ else
 fi
 
 echo "==> Removing unused images"
-docker image prune -af --filter "until=24h" > /dev/null
+docker image prune -af --filter "until=1h" > /dev/null
 
 docker compose ps
 echo "==> Stage deploy finished"

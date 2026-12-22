@@ -96,3 +96,8 @@ resource "aws_iam_role_policy" "dct_vm_acme" {
     ]
   })
 }
+
+resource "aws_iam_role_policy_attachment" "dct_vm_cwagent" {
+  role       = aws_iam_role.dct_vm_role.name
+  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+}

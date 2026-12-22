@@ -74,7 +74,7 @@ wait_for "backend"  --resolve "$APP_HOST:443:127.0.0.1" "https://$APP_HOST/api/s
 wait_for "frontend" --resolve "$APP_HOST:443:127.0.0.1" "https://$APP_HOST/"
 
 echo "==> Removing unused images"
-docker image prune -af --filter "until=24h" > /dev/null
+docker image prune -af --filter "until=1h" > /dev/null
 
 echo "==> Installing backup schedule"
 cat > /etc/cron.d/dct-backup <<'EOF'
@@ -82,6 +82,9 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
 0 3 * * * root bash /opt/dct/backup.sh daily 2>&1 | logger -t dct-backup
 EOF
 chmod 644 /etc/cron.d/dct-backup
+
+echo "==> Ensuring CloudWatch agent"
+bash setup-cwagent.sh
 
 docker compose ps
 echo "==> Deploy finished"
